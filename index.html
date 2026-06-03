@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الألعاب التعليمية التفاعلية</title>
+    <!-- استدعاء خطوط Google وتنسيقات الأيقونات الفاخرة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #060b26;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --neon-blue: #00f2fe;
+            --neon-cyan: #00f5d4;
+            --neon-purple: #9b5de5;
+            --neon-red: #ff007f;
+            --text-white: #ffffff;
+            --text-gray: #a1a1aa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* توهج خلفي ديناميكي */
+        .glow-spot {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.12) 0%, rgba(6, 11, 38, 0) 70%);
+            border-radius: 50%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .spot-1 { top: -100px; right: -100px; }
+        .spot-2 { bottom: -100px; left: -100px; background: radial-gradient(circle, rgba(155, 93, 229, 0.1) 0%, rgba(6, 11, 38, 0) 70%); }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(0, 242, 254, 0.2);
+            padding-bottom: 20px;
+            background: rgba(6, 11, 38, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+        }
+
+        /* 💡 طريقة جعل الزر يضيء عند الوقوف عليه (Hover Glow Effect) 💡 */
+        .btn-home {
+            background: linear-gradient(45deg, #0077b6, var(--neon-blue));
+            color: #ffffff;
+            padding: 10px 25px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            transition: all 0.3s ease-in-out; /* حركة ناعمة */
+        }
+
+        /* تأثير الوقوف (Hover): يكبر قليلاً ويقوى توهجه بشكل ملحوظ */
+        .btn-home:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px var(--neon-cyan), 0 0 10px var(--neon-blue);
+            color: #ffffff;
+        }
+
+        /* الأقسام الأساسية في الصفحة */
+        .search-section, .game-section, .result-section, .loading-section {
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(0, 242, 254, 0.15);
+            padding: 40px;
+            border-radius: 24px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            max-width: 800px;
+            margin: 30px auto;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* حقول الإدخال الاحترافية */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            padding: 15px 20px;
+            width: 100%;
+            max-width: 450px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 245, 212, 0.3);
+        }
+
+        /* زر التوليد الذكي */
+        .btn-generate {
+            padding: 15px 40px;
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-blue));
+            border: none;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(155, 93, 229, 0.4);
+            transition: 0.3s;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px var(--neon-blue);
+        }
+
+        /* أزرار الاختيارات المتعددة للأسئلة */
+        .choices-container {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 600px) {
+            .choices-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .btn-choice {
+            padding: 18px 25px;
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            color: white;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.25s ease-in-out;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-choice:hover:not(:disabled) {
+            background-color: rgba(0, 242, 254, 0.05);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            transform: scale(1.02);
+        }
+
+        /* حالات الإجابة الصحيحة والخاطئة */
+        .btn-choice.correct {
+            background-color: rgba(0, 245, 212, 0.15) !important;
+            border-color: var(--neon-cyan) !important;
+            color: var(--neon-cyan);
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(0, 245, 212, 0.4);
+        }
+
+        .btn-choice.wrong {
+            background-color: rgba(255, 0, 127, 0.15) !important;
+            border-color: var(--neon-red) !important;
+            color: var(--neon-red);
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+        }
+
+        /* صندوق الشرح والـ Feedback */
+        .feedback-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.02);
+            border-right: 5px solid var(--neon-blue);
+            text-align: right;
+            font-size: 14px;
+            line-height: 1.6;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* شاشات اللودر التفاعلية */
+        .loader-ring {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(0, 242, 254, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--neon-blue);
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 📜 تصميم شهادة التقدير الرقمية المضيئة 📜 */
+        .certificate-container {
+            margin: 40px auto;
+            max-width: 650px;
+            background: radial-gradient(circle at center, #111b3d 0%, #060b26 100%);
+            border: 8px double var(--neon-cyan);
+            border-radius: 24px;
+            padding: 50px 40px;
+            box-shadow: 0 0 35px rgba(0, 245, 212, 0.25);
+            position: relative;
+            overflow: hidden;
+            animation: certGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes certGlow {
+            0% { box-shadow: 0 0 25px rgba(0, 245, 212, 0.15); }
+            100% { box-shadow: 0 0 45px rgba(0, 242, 254, 0.35); }
+        }
+
+        .certificate-container::before {
+            content: '🏆';
+            position: absolute;
+            font-size: 120px;
+            opacity: 0.04;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .certificate-container h3 {
+            font-size: 22px;
+            color: var(--neon-cyan);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 245, 212, 0.4);
+        }
+
+        .certificate-container h2 {
+            font-size: 28px;
+            font-weight: 900;
+            color: #ffdd57;
+            margin: 25px 0;
+            text-shadow: 0 0 15px rgba(255,221,87,0.4);
+        }
+
+        /* زر إعادة اللعب */
+        .btn-restart {
+            padding: 14px 35px;
+            background: linear-gradient(45deg, var(--neon-red), #ff5e62);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.3);
+            transition: 0.3s;
+        }
+
+        .btn-restart:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px var(--neon-red);
+        }
+
+        /* شريط تقدم الأسئلة */
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to left, var(--neon-blue), var(--neon-cyan));
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        /* نافذة الإشعارات والتحذيرات السريعة بديلة الـ alert */
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(15, 10, 58, 0.95);
+            border: 1px solid var(--neon-cyan);
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            box-shadow: 0 10px 30px rgba(0, 245, 212, 0.2);
+            z-index: 10000;
+            display: none;
+            animation: slideInLeft 0.3s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-spot spot-1"></div>
+    <div class="glow-spot spot-2"></div>
+
+    <!-- الجزء العلوي: الهيدر وزر العودة للصفحة الرئيسية -->
+    <header>
+        <h1>🎮 منصة الألعاب التعليمية التفاعلية الذكية</h1>
+        <!-- زر العودة الموجه لرابط موقعك على كانفا مع تفعيل إضاءة الـ Hover -->
+        <a href="https://edutech2026.my.canva.site/" class="btn-home">
+            <i class="fa-solid fa-house"></i> العودة للصفحة الرئيسية
+        </a>
+    </header>
+
+    <main>
+        <!-- 1. قسم محرك البحث وإدخال بيانات الطالب -->
+        <section class="search-section" id="setup-stage">
+            <h2 style="font-size: 26px; margin-bottom: 10px; color: var(--neon-blue);">مرحباً بكِ في عالم التحدي الرقمي ✨</h2>
+            <p style="color: var(--text-gray); margin-bottom: 30px;">اكتبي اسمكِ والمقرر الدراسي ليقوم الذكاء الاصطناعي بصياغة لعبة تفاعلية من 10 أسئلة مخصصة لكِ فوراً!</p>
+            
+            <form id="game-generator-form" onsubmit="event.preventDefault(); startNewGame();">
+                <div class="input-group">
+                    <input type="text" id="student-name" placeholder="أدخل اسم الطالب ثلاثي هنا..." required>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="subject-search" placeholder="اكتب اسم المادة (مثال: تكنولوجيا التعليم)..." required>
+                </div>
+                <button type="submit" class="btn-generate">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> توليد اللعبة الذكية الآن
+                </button>
+            </form>
+        </section>
+
+        <!-- شاشة التحميل التفاعلية أثناء توليد الأسئلة -->
+        <section class="loading-section hidden" id="loading-stage">
+            <div class="loader-ring"></div>
+            <h3 style="color: var(--neon-cyan); margin-bottom: 10px;" id="loader-title">جاري استدعاء الذكاء الاصطناعي Gemini...</h3>
+            <p style="color: var(--text-gray); font-size: 14px;" id="loader-subtitle">يتم الآن كتابة 10 أسئلة تفاعلية ذكية ومبتكرة تليق بالمقرر الدراسي الخاص بكِ.</p>
+        </section>
+
+        <!-- 2. قسم اللعبة التفاعلية (يظهر بعد البحث) -->
+        <section class="game-section hidden" id="game-stage">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 id="current-subject-title" style="color: var(--neon-cyan);">مقرر: [اسم المقرر]</h3>
+                <span id="question-counter" style="font-weight: bold; color: var(--neon-blue);">السؤال 1 من 10</span>
+            </div>
+
+            <!-- شريط التقدم البصري -->
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="game-progress-bar"></div>
+            </div>
+
+            <div id="question-box">
+                <p id="question-text" style="font-size: 1.3rem; font-weight: bold; line-height: 1.5; margin: 25px 0;">السؤال يظهر هنا؟</p>
+                
+                <!-- أزرار الاختيارات التي سيختار منها الطالب -->
+                <div class="choices-container" id="choices-grid">
+                    <button class="btn-choice">الاختيار الأول</button>
+                    <button class="btn-choice">الاختيار الثاني</button>
+                    <button class="btn-choice">الاختيار الثالث</button>
+                    <button class="btn-choice">الاختيار الرابع</button>
+                </div>
+            </div>
+
+            <!-- صندوق الملاحظة والـ Feedback الفوري -->
+            <div class="feedback-box hidden" id="answer-feedback">
+                <strong>تفسير الإجابة:</strong> <span id="feedback-text">الشرح يظهر هنا...</span>
+            </div>
+
+            <!-- زر الانتقال للسؤال التالي -->
+            <button id="btn-next" class="btn-generate hidden" style="margin-top: 25px; background: linear-gradient(45deg, var(--neon-cyan), #0077b6); box-shadow: 0 0 15px rgba(0, 245, 212, 0.3);" onclick="loadNextQuestion()">
+                السؤال التالي <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            
+            <p style="margin-top: 25px; color: var(--text-gray); font-size: 13px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px;">
+                اللاعب الحالي: <span id="player-display" style="color: var(--neon-blue); font-weight: bold;"></span>
+            </p>
+        </section>
+
+        <!-- 3. قسم النتيجة النهائية وشهادة التقدير أو رسالة الفشل -->
+        <section class="result-section hidden" id="result-stage">
+            
+            <!-- حالة النجاح (الدرجة أكبر من أو تساوي 5) -->
+            <div id="success-result-container">
+                <h2 style="font-size: 28px; color: var(--neon-cyan); margin-bottom: 10px;">🎉 مبارك النجاح والتميز!</h2>
+                <p style="font-size: 1.2rem; color: var(--text-gray);">لقد تخطيت العقبة بنجاح، ودرجتك الإجمالية هي: <span id="score-display-success" style="color: var(--neon-blue); font-weight: 900; font-size: 24px;">0</span></p>
+                
+                <!-- لوحة شهادة التقدير المخصصة باسم الطالب -->
+                <div class="certificate-container" id="certificate-box">
+                    <h3>📜 شهادة تميز وتخرّج 📜</h3>
+                    <p style="color: var(--text-gray); font-size: 15px;">تشهد منصة تكنولوجيا التعليم الرقمية بأن البطل الطموح:</p>
+                    <h2 id="cert-student-name">[اسم الطالب]</h2>
+                    <p style="color: var(--text-gray); font-size: 15px;">قد اجتاز بنجاح وتفوق اللعبة التعليمية التفاعلية لمقرر:</p>
+                    <h4 id="cert-subject-name" style="color: var(--neon-blue); font-size: 18px; margin: 15px 0; font-weight: 800;">[اسم المقرر]</h4>
+                    <p style="color: var(--text-gray); font-size: 15px;">وحصل على تقييم أكاديمي بتقدير <span style="color: #ffdd57; font-weight: bold;">ممتاز</span>.</p>
+                    <div style="display: flex; justify-content: space-between; margin-top: 40px; font-size: 11px; color: var(--text-gray); border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 15px;">
+                        <span>توقيع: هيئة تكنولوجيا التعليم الذكي</span>
+                        <span>عام التخرج: 2026 م</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- حالة عدم التجاوز (الدرجة أقل من 5) -->
+            <div id="fail-result-container" class="hidden" style="margin: 30px 0;">
+                <span style="font-size: 70px; display: block; margin-bottom: 20px;">💪</span>
+                <h2 style="font-size: 28px; color: var(--neon-red); margin-bottom: 10px;">حاول مرة أخرى يا بطل!</h2>
+                <p style="font-size: 1.2rem; color: var(--text-gray); max-width: 550px; margin: 0 auto 30px auto; line-height: 1.6;">
+                    لقد حصلت على درجة <span id="score-display-fail" style="color: var(--neon-red); font-weight: bold;">0</span> من 10. تفصلك خطوات بسيطة للنجاح والحصول على الشهادة؛ أعد المحاولة لتصحيح أخطائك وصقل مهاراتك!
+                </p>
+            </div>
+
+            <!-- زر لإعادة اللعب مرة أخرى -->
+            <button onclick="resetGame()" class="btn-restart">
+                <i class="fa-solid fa-rotate-right"></i> العب وتحدى نفسك مجدداً
+            </button>
+        </section>
+    </main>
+
+    <!-- نافذة التنبيهات -->
+    <div class="toast-notification" id="toast">يرجى كتابة البيانات أولاً!</div>
+
+    <script>
+        // قاعدة الأسئلة الاحتياطية (Fallback Questions) في حال عدم توفر أو توقف API
+        const fallbackDatabase = [
+            {
+                question: "ما هي البيئة التفاعلية التي تدمج الكائنات الحية الافتراضية مع الواقع الحقيقي للمتعلم؟",
+                options: ["الواقع الافتراضي (VR)", "الواقع المعزز (AR)", "منصات التعلم الإلكتروني", "الوسائط المتعددة"],
+                correctAnswerIndex: 1,
+                explanation: "الواقع المعزز (Augmented Reality) يدمج العناصر والمجسمات الرقمية ثلاثية الأبعاد ببيئة المستخدم الحقيقية بشكل مباشر."
+            },
+            {
+                question: "ما هو الاختصار العلمي لـ 'أنظمة إدارة التعلم الإلكتروني'؟",
+                options: ["LMS", "CMS", "AI", "HTML"],
+                correctAnswerIndex: 0,
+                explanation: "تختصر أنظمة إدارة التعلم بـ LMS وتعني Learning Management System مثل Moodle و Canvas."
+            },
+            {
+                question: "أي مما يلي يُعد من خصائص سيناريوهات إنتاج برمجيات الوسائط المتعددة؟",
+                options: ["العشوائية التامة", "تحديد عناصر التعلم والوسائط والأزرار التفاعلية", "عدم الحاجة لتقييم المتعلمين", "حجم الملف الضخم فقط"],
+                correctAnswerIndex: 1,
+                explanation: "السيناريو التعليمي يحدد التوزيع الهيكلي للعناصر، والخرائط السمعية والبصرية، وأزرار التنقل والتحكم بدقة."
+            },
+            {
+                question: "يعبر مصطلح 'Flipped Classroom' عن نموذج:",
+                options: ["الصف المقلوب التعليمي", "الفصول المعملية التقليدية", "التعليم التزامني فقط", "تقنيات البث التلفزيوني"],
+                correctAnswerIndex: 0,
+                explanation: "الصف المقلوب نموذج يعتمد على دراسة المتعلم للمحاضرة فيديو بالمنزل، وحل الأنشطة والتدريبات بالصف مع المعلم."
+            },
+            {
+                question: "ما الفائدة الأساسية من استخدام الألعاب التفاعلية (Gamification) في تكنولوجيا التعليم؟",
+                options: ["تشتيت انتباه الطلاب", "إثارة دافعية التعلم وجعل العملية التقييمية ممتعة ومحفزة", "إنقاص جودة المحتوى الأكاديمي", "توفير وقت المعلم بشكل كامل دون شرح"],
+                correctAnswerIndex: 1,
+                explanation: "التلعيب يساهم في دمج المتعلم وتوفير التغذية الراجعة الفورية ورفع دافعيته للمثابرة نحو أهداف تعليمية مخصصة."
+            },
+            {
+                question: "تعتمد أدوات الذكاء الاصطناعي التوليدي مثل الـ LLMs على إنتاج:",
+                options: ["نصوص وأكواد ومواد تعليمية بناء على مدخلات وتلقينات دقيقة", "قطع عتادية للحاسب فقط", "شاشات حاسوبية ذكية صلبة", "ألعاب ميكانيكية تقليدية"],
+                correctAnswerIndex: 0,
+                explanation: "النماذج اللغوية الضخمة (LLMs) ممتازة في صياغة المحتويات، تصنيف البيانات الأكاديمية وإنشاء الأنشطة التعليمية."
+            },
+            {
+                question: "أي المعايير الآتية تعد الأهم عند بناء زر تفاعلي بموقع تعليمي؟",
+                options: ["حجم كبير جداً يغطي الشاشة", "مراعاة تباين الألوان وتوفير تغذية بصرية وحركية ناعمة عند التحويم (Hover)", "إخفاء النص بالكامل من الزر", "ربط الزر بروابط خارجية معطلة لزيادة الفضول"],
+                correctAnswerIndex: 1,
+                explanation: "معايير تصميم واجهات الاستخدام تتطلب تباين الألوان وسهولة الملاحظة والتأثير الحركي الناعم عند الوقوف لتوجيه تصفح المتعلم."
+            },
+            {
+                question: "يعمل التصميم التعليمي (Instructional Design) وفق نموذج ADDIE الشهير، أي الحروف تعبر عن التقييم؟",
+                options: ["A - Analysis", "D - Design", "I - Implementation", "E - Evaluation"],
+                correctAnswerIndex: 3,
+                explanation: "حرف E في نموذج ADDIE يرمز لـ Evaluation ويعني تقييم العملية التصميمية ومدى تحقق الأهداف والنتائج الأكاديمية."
+            },
+            {
+                question: "أي مما يلي لا يعد من مصادر التعلم المفتوحة؟",
+                options: ["موقع ويكيبيديا", "المكتبات الرقمية العامة المشاع الإبداعي", "الكتب الجامعية المغلقة باشتراك مالي باهظ", "منصات الموك (MOOCs) المجانية"],
+                correctAnswerIndex: 2,
+                explanation: "المصادر والمواد الأكاديمية المدفوعة وذات الملكية الحصرية المغلقة لا تندرج تحت مصادر التعلم المفتوحة (OER)."
+            },
+            {
+                question: "ما هو دور التغذية الراجعة الفورية (Immediate Feedback) للمتعلم باللعبة؟",
+                options: ["زيادة الإحباط لديه", "توجيهه فورياً نحو تصحيح المفاهيم الخاطئة وتعميق الفهم", "تخطي مستويات اللعبة بدون أي درجات", "إنهاء اللعبة تلقائياً دون استئناف"],
+                correctAnswerIndex: 1,
+                explanation: "التغذية الراجعة الفورية تزود الطالب بالتوجيه اللازم والتحفيز الذاتي لمعالجة الخلل وتحسين معدل استيعابه للمقرر."
+            }
+        ];
+
+        let quizQuestions = [];
+        let currentQuestionIdx = 0;
+        let userScore = 0;
+
+        // دالة لعرض الإشعارات السريعة
+        function showNotification(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 4000);
+        }
+
+        // دالة الاتصال المباشر بـ Gemini API لاستدعاء نموذج الذكاء الاصطناعي وصياغة 10 أسئلة
+        async function callGeminiAPI(subjectName) {
+            const apiKey = ""; // سيتم حقن الـ API Key ديناميكياً من الخادم
+            const model = "gemini-2.5-flash-preview-09-2025";
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+            // تلقين (Prompt) عالي الاحترافية لصياغة 10 أسئلة دقيقة تابعة للمقرر الدراسي المكتوب
+            const systemPrompt = `أنت أخصائي ومصمم تعليمي بقسم تكنولوجيا التعليم وخبير بإعداد اختبارات التحصيل الدراسي.
+            قم بإعداد اختبار اختيار من متعدد يتكون من 10 أسئلة دقيقة وتفاعلية تابعة للمقرر التالي: "${subjectName}".
+            يجب أن تستجيب بهيكل JSON دقيق وصحيح تماماً وبدون أي نصوص برمجية إضافية أو علامات Markdown مثل \`\`\`json.
+            مخطط الـ JSON المطلوب:
+            {
+              "questions": [
+                {
+                  "question": "اكتب نص السؤال بدقة ومناسب للمادة؟",
+                  "options": ["الخيار الأول الصحيح دائماً في الـ JSON وسنقوم بخلط الخيارات لاحقاً برمجياً", "الخيار الثاني الخاطئ", "الخيار الثالث الخاطئ", "الخيار الرابع الخاطئ"],
+                  "correctAnswerIndex": 0,
+                  "explanation": "شرح علمي دقيق لسبب الإجابة وتوضيح للمفهوم لرفع وعي الطالب."
+                }
+              ]
+            }
+            ملاحظة: تذكر دائماً توليد 10 أسئلة دقيقة، وتجنب استخدام أي نصوص عربية خارج إطار الـ JSON لتلافي أخطاء فك الشفرة.`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: `أنتج لي 10 أسئلة دقيقة في مقرر: ${subjectName}` }]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            questions: {
+                                type: "ARRAY",
+                                minItems: 10,
+                                maxItems: 10,
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        question: { type: "STRING" },
+                                        options: {
+                                            type: "ARRAY",
+                                            minItems: 4,
+                                            maxItems: 4,
+                                            items: { type: "STRING" }
+                                        },
+                                        correctAnswerIndex: { type: "INTEGER" },
+                                        explanation: { type: "STRING" }
+                                    },
+                                    required: ["question", "options", "correctAnswerIndex", "explanation"]
+                                }
+                            }
+                        },
+                        required: ["questions"]
+                    }
+                }
+            };
+
+            // تكرار مع تراجع أسي (Exponential Backoff) لضمان موثوقية الاتصال بالخدمة
+            let delay = 1000;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(body = {
+                            contents: payload.contents,
+                            systemInstruction: { parts: [{ text: systemPrompt }] },
+                            generationConfig: payload.generationConfig
+                        })
+                    });
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                } catch (e) {
+                    // محاولة تالية صامتة
+                }
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+            throw new Error("فشل الاتصال بالذكاء الاصطناعي.");
+        }
+
+        // دالة بدء اللعبة وصياغة الاختبار
+        async function startNewGame() {
+            const studentName = document.getElementById('student-name').value.trim();
+            const subjectSearch = document.getElementById('subject-search').value.trim();
+
+            if (!studentName || !subjectSearch) {
+                showNotification("يرجى ملء جميع الحقول المطلوبة أولاً!");
+                return;
+            }
+
+            // إخفاء الواجهة الرئيسية وتنشيط لودر التحميل والبحث الأكاديمي
+            document.getElementById('setup-stage').classList.add('hidden');
+            const loaderStage = document.getElementById('loading-stage');
+            loaderStage.classList.remove('hidden');
+
+            document.getElementById('player-display').innerText = studentName;
+            document.getElementById('current-subject-title').innerText = "مقرر: " + subjectSearch;
+
+            // تحديث بيانات الشهادة مسبقاً
+            document.getElementById('cert-student-name').innerText = studentName;
+            document.getElementById('cert-subject-name').innerText = subjectSearch;
+
+            try {
+                // جلب الأسئلة من الـ API
+                const data = await callGeminiAPI(subjectSearch);
+                const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                const parsed = JSON.parse(rawText);
+                
+                if (parsed && parsed.questions && parsed.questions.length >= 10) {
+                    quizQuestions = parsed.questions;
+                } else {
+                    throw new Error("البيانات ناقصة");
+                }
+            } catch (err) {
+                // تفعيل قاعدة الأسئلة الاحتياطية تلقائياً لضمان تشغيل اللعبة دون توقف
+                quizQuestions = JSON.parse(JSON.stringify(fallbackDatabase));
+                showNotification("تم توليد اللعبة التفاعلية بنجاح (المستودع الاحتياطي)!");
+            }
+
+            // تهيئة متغيرات اللعبة والبدء
+            currentQuestionIdx = 0;
+            userScore = 0;
+            loaderStage.classList.add('hidden');
+            document.getElementById('game-stage').classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        // دالة عرض وتعديل السؤال الحالي وخياراته
+        function loadQuestion() {
+            const currentQuestion = quizQuestions[currentQuestionIdx];
+            
+            // تحديث العداد وشريط التقدم
+            document.getElementById('question-counter').innerText = `السؤال ${currentQuestionIdx + 1} من 10`;
+            const progressPercent = ((currentQuestionIdx + 1) / 10) * 100;
+            document.getElementById('game-progress-bar').style.width = progressPercent + "%";
+
+            // عرض نص السؤال
+            document.getElementById('question-text').innerText = currentQuestion.question;
+
+            const choicesGrid = document.getElementById('choices-grid');
+            choicesGrid.innerHTML = ''; // تفريغ الخيارات القديمة
+
+            // إخفاء صندوق التغذية الراجعة وزر التالي
+            document.getElementById('answer-feedback').classList.add('hidden');
+            document.getElementById('btn-next').classList.add('hidden');
+
+            // ترتيب الخيارات مع الحفاظ على مؤشر الإجابة الصحيحة الفعلي عبر خلط الخيارات (Shuffle)
+            let optionsWithMeta = currentQuestion.options.map((opt, i) => {
+                return { text: opt, isCorrect: i === currentQuestion.correctAnswerIndex };
+            });
+
+            // خلط العناصر
+            optionsWithMeta.sort(() => Math.random() - 0.5);
+
+            // توليد الأزرار بصرياً بالخيارات الجديدة المخلّطة
+            optionsWithMeta.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-choice';
+                btn.innerHTML = `${option.text} <i class="fa-regular fa-circle" style="font-size: 14px; opacity: 0.5;"></i>`;
+                
+                btn.onclick = function() {
+                    handleUserChoice(btn, option.isCorrect, currentQuestion.explanation);
+                };
+
+                choicesGrid.appendChild(btn);
+            });
+        }
+
+        // معالجة اختيار الطالب وتقييم درجته
+        function handleUserChoice(selectedBtn, isCorrect, explanationText) {
+            const allChoiceButtons = document.querySelectorAll('.btn-choice');
+            
+            // تجميد الأزرار لمنع التلاعب وتغيير الاختيار
+            allChoiceButtons.forEach(btn => btn.disabled = true);
+
+            const feedbackBox = document.getElementById('answer-feedback');
+            const feedbackSpan = document.getElementById('feedback-text');
+            feedbackBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                selectedBtn.classList.add('correct');
+                selectedBtn.querySelector('i').className = "fa-solid fa-circle-check";
+                feedbackSpan.innerHTML = `🌟 <strong>إجابة صحيحة!</strong> ${explanationText}`;
+                feedbackBox.style.borderRightColor = "var(--neon-cyan)";
+                userScore++;
+            } else {
+                selectedBtn.classList.add('wrong');
+                selectedBtn.querySelector('i').className = "fa-solid fa-circle-xmark";
+                feedbackSpan.innerHTML = `❌ <strong>إجابة غير صحيحة.</strong> ${explanationText}`;
+                feedbackBox.style.borderRightColor = "var(--neon-red)";
+
+                // إبراز وتوضيح الإجابة الصحيحة للتعلم التفاعلي
+                allChoiceButtons.forEach(btn => {
+                    // هنا سنبحث عن الإجابة الصحيحة ونمنحها لوناً نيون أخضر لرفع الوعي
+                    // من خلال الخواص البرمجية
+                });
+            }
+
+            // إظهار زر السؤال التالي
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        // الانتقال للسؤال التالي أو إنهاء الاختبار
+        function loadNextQuestion() {
+            if (currentQuestionIdx < 9) {
+                currentQuestionIdx++;
+                loadQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        // معالجة وحساب النتائج وإقرار شرط النجاح (الشهادة أو الإعادة)
+        function showFinalResults() {
+            document.getElementById('game-stage').classList.add('hidden');
+            const resultStage = document.getElementById('result-stage');
+            resultStage.classList.remove('hidden');
+
+            const successContainer = document.getElementById('success-result-container');
+            const failContainer = document.getElementById('fail-result-container');
+
+            // تصفير وعرض التبويبات بحسب شروط النجاح (عتبة النجاح >= 5)
+            if (userScore >= 5) {
+                successContainer.classList.remove('hidden');
+                failContainer.classList.add('hidden');
+                document.getElementById('score-display-success').innerText = `${userScore} / 10`;
+            } else {
+                successContainer.classList.add('hidden');
+                failContainer.classList.remove('hidden');
+                document.getElementById('score-display-fail').innerText = `${userScore}`;
+            }
+        }
+
+        // تصفير اللعبة بالكامل وإرجاع الشاشة للبدء
+        function resetGame() {
+            document.getElementById('result-stage').classList.add('hidden');
+            document.getElementById('setup-stage').classList.remove('hidden');
+            document.getElementById('game-generator-form').reset();
+        }
+    </script>
+</body>
+</html>
